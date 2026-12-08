@@ -360,12 +360,10 @@ export class GameScreen extends Container {
       }
 
       if (outcome.freeSpinsAwarded > 0 && !wasFree) {
-        this.fsm.go('featureIntro');
         await this.showFeatureIntro(outcome.freeSpinsAwarded);
         if (this.disposed) {
           return;
         }
-        this.fsm.go('idle');
         await this.runFreeSpins();
       } else if (wasFree && this.session.freeSpins.remaining === 0) {
         this.bigWinVisible = true;
