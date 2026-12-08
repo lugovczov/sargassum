@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-08T13:15:27.665Z",
+  "seed": "final",
+  "spins": 2000000,
+  "betCoins": 1,
+  "betMicro": 200000,
+  "rtp": 0.9521381108157841,
+  "rtpCi95": 0.0032472378164750443,
+  "hitFrequency": 0.3328605,
+  "baseRtp": 0.911453117971785,
+  "featureRtp": 0.04068499284399918,
+  "volatility": 2.343003959341736,
+  "maxWinMultiple": 113.96,
+  "featureTriggerRate": 0.002169801676548763,
+  "retriggerCount": 88,
+  "avgFeatureWinMultiple": 19.1153025936599,
+  "winBuckets": [
+    {
+      "label": "0x",
+      "count": 1334279
+    },
+    {
+      "label": "0.01-0.5x",
+      "count": 45014
+    },
+    {
+      "label": "0.5-1x",
+      "count": 126704
+    },
+    {
+      "label": "1-2x",
+      "count": 183222
+    },
+    {
+      "label": "2-5x",
+      "count": 222479
+    },
+    {
+      "label": "5-10x",
+      "count": 64120
+    },
+    {
+      "label": "10-20x",
+      "count": 20719
+    },
+    {
+      "label": "20-50x",
+      "count": 3324
+    },
+    {
+      "label": "50-100x",
+      "count": 135
+    },
+    {
+      "label": "100x+",
+      "count": 4
+    }
+  ],
+  "durationMs": 2727.453042
+}

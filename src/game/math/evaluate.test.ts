@@ -42,27 +42,27 @@ describe('blank grid has no wins', () => {
 describe('evaluateGrid line wins', () => {
   it('3/4/5 of a kind on line 1 pay exact micro for bet 1 coin', () => {
     expect(evaluateGrid(mid(['PEARL', 'PEARL', 'PEARL', 'A', 'A']), { betMicro: BET_1_COIN }).lineWins).toEqual([
-      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 3, payMul100: 250, winMicro: 25_000 }),
+      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 3, payMul100: 7000, winMicro: 700_000 }),
     ]);
     expect(evaluateGrid(mid(['PEARL', 'PEARL', 'PEARL', 'PEARL', 'A']), { betMicro: BET_1_COIN }).lineWins).toEqual([
-      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 4, payMul100: 750, winMicro: 75_000 }),
+      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 4, payMul100: 21000, winMicro: 2_100_000 }),
     ]);
     expect(evaluateGrid(mid(['PEARL', 'PEARL', 'PEARL', 'PEARL', 'PEARL']), { betMicro: BET_1_COIN }).lineWins).toEqual([
-      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 5, payMul100: 2500, winMicro: 250_000 }),
+      expect.objectContaining({ lineIndex: 0, symbol: 'PEARL', count: 5, payMul100: 70000, winMicro: 7_000_000 }),
     ]);
   });
 
   it('wild substitutes anywhere in the run', () => {
     const r = evaluateGrid(mid(['WILD', 'PEARL', 'PEARL', 'PEARL', 'PEARL']), { betMicro: BET_1_COIN });
     expect(r.lineWins).toEqual([
-      expect.objectContaining({ symbol: 'PEARL', count: 5, payMul100: 2500, winMicro: 250_000 }),
+      expect.objectContaining({ symbol: 'PEARL', count: 5, payMul100: 70000, winMicro: 7_000_000 }),
     ]);
   });
 
   it('all-wild first three then break pays the WILD row', () => {
     const r = evaluateGrid(mid(['WILD', 'WILD', 'WILD', 'SCATTER', 'A']), { betMicro: BET_1_COIN });
     expect(r.lineWins).toContainEqual(
-      expect.objectContaining({ lineIndex: 0, symbol: 'WILD', count: 3, payMul100: 500, winMicro: 50_000 }),
+      expect.objectContaining({ lineIndex: 0, symbol: 'WILD', count: 3, payMul100: 14000, winMicro: 1_400_000 }),
     );
   });
 
@@ -87,7 +87,7 @@ describe('evaluateGrid line wins', () => {
     const r = evaluateGrid(g, { betMicro: BET_1_COIN });
     expect(r.lineWins).toHaveLength(2);
     const total = r.lineWins.reduce((sum, w) => sum + w.winMicro, 0);
-    expect(total).toBe(20_000 + 25_000);
+    expect(total).toBe(700_000 + 560_000);
     expect(r.totalWinMicro).toBe(total);
   });
 });
@@ -142,7 +142,7 @@ describe('evaluateGrid multiplier and bet levels', () => {
   it('bet 2 coins doubles all pays', () => {
     const g = mid(['PEARL', 'PEARL', 'PEARL', 'A', 'A']);
     const r = evaluateGrid(g, { betMicro: BET_1_COIN * 2 });
-    expect(r.lineWins[0]!.winMicro).toBe(50_000);
+    expect(r.lineWins[0]!.winMicro).toBe(1_400_000);
   });
 
   it('bet formula holds for every level in BET_COIN_LEVELS', () => {
@@ -150,7 +150,7 @@ describe('evaluateGrid multiplier and bet levels', () => {
     for (const coin of BET_COIN_LEVELS) {
       const betMicro = coin * 20 * 10_000;
       const r = evaluateGrid(g, { betMicro });
-      expect(r.lineWins[0]!.winMicro).toBe((betMicro / 20) * 250 / 100);
+      expect(r.lineWins[0]!.winMicro).toBe((betMicro / 20) * 7000 / 100);
     }
   });
 

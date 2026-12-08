@@ -7,15 +7,15 @@ export const SYMBOLS: readonly SymbolId[] = [
 export const LOW_SYMBOLS: readonly LineSymbolId[] = ['A', 'K', 'Q', 'J'];
 
 export const PAYTABLE: Readonly<Record<LineSymbolId, Readonly<Partial<Record<3 | 4 | 5, number>>>>> = {
-  WILD: { 3: 500, 4: 2000, 5: 10000 },
-  PEARL: { 3: 250, 4: 750, 5: 2500 },
-  STARFISH: { 3: 200, 4: 600, 5: 2000 },
-  SHELL: { 3: 150, 4: 400, 5: 1200 },
-  CORAL: { 3: 100, 4: 250, 5: 800 },
-  A: { 3: 60, 4: 150, 5: 500 },
-  K: { 3: 50, 4: 120, 5: 400 },
-  Q: { 3: 40, 4: 100, 5: 300 },
-  J: { 3: 30, 4: 80, 5: 250 },
+  WILD: { 3: 14000, 4: 56000, 5: 280000 },
+  PEARL: { 3: 7000, 4: 21000, 5: 70000 },
+  STARFISH: { 3: 5600, 4: 16800, 5: 56000 },
+  SHELL: { 3: 4200, 4: 11200, 5: 33600 },
+  CORAL: { 3: 2800, 4: 7000, 5: 22400 },
+  A: { 3: 1680, 4: 4200, 5: 14000 },
+  K: { 3: 1400, 4: 3360, 5: 11200 },
+  Q: { 3: 1120, 4: 2800, 5: 8400 },
+  J: { 3: 840, 4: 2240, 5: 7000 },
 };
 
 /** payMul100 of TOTAL bet, keyed by scatter count. */
@@ -49,11 +49,11 @@ export const PAYLINES: readonly [number, number, number, number, number][] = [
 
 /** Counts per reel; sums to STRIP_LENGTH. Index 0 = reel 1. */
 export const REEL_COUNTS: readonly Readonly<Record<SymbolId, number>>[] = [
-  { WILD: 0, SCATTER: 4, PEARL: 3, STARFISH: 4, SHELL: 5, CORAL: 6, A: 7, K: 7, Q: 6, J: 6 },
-  { WILD: 2, SCATTER: 4, PEARL: 3, STARFISH: 4, SHELL: 5, CORAL: 6, A: 7, K: 6, Q: 5, J: 6 },
-  { WILD: 2, SCATTER: 4, PEARL: 3, STARFISH: 4, SHELL: 5, CORAL: 6, A: 7, K: 6, Q: 5, J: 6 },
-  { WILD: 2, SCATTER: 4, PEARL: 3, STARFISH: 4, SHELL: 5, CORAL: 6, A: 7, K: 6, Q: 5, J: 6 },
-  { WILD: 0, SCATTER: 4, PEARL: 3, STARFISH: 4, SHELL: 6, CORAL: 6, A: 7, K: 6, Q: 6, J: 6 },
+  { WILD: 0, SCATTER: 1, PEARL: 3, STARFISH: 4, SHELL: 6, CORAL: 7, A: 8, K: 7, Q: 6, J: 6 },
+  { WILD: 2, SCATTER: 1, PEARL: 3, STARFISH: 4, SHELL: 6, CORAL: 7, A: 8, K: 6, Q: 5, J: 6 },
+  { WILD: 2, SCATTER: 1, PEARL: 3, STARFISH: 4, SHELL: 6, CORAL: 7, A: 8, K: 6, Q: 5, J: 6 },
+  { WILD: 2, SCATTER: 1, PEARL: 3, STARFISH: 4, SHELL: 6, CORAL: 7, A: 8, K: 6, Q: 5, J: 6 },
+  { WILD: 0, SCATTER: 1, PEARL: 3, STARFISH: 4, SHELL: 7, CORAL: 7, A: 8, K: 6, Q: 6, J: 6 },
 ];
 
 export const BET_COIN_LEVELS: readonly number[] = [1, 2, 5, 10, 20, 50];
