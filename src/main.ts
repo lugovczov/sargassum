@@ -1,5 +1,15 @@
-import { Application, Container, Text } from 'pixi.js';
-import { DESIGN, fitStage } from './app/layout';
+// src/main.ts
+// Final boot: Pixi application, composition root and the shared ticker.
+// Kept dependency order: Application → textures → background → session → screen.
+import { Application } from 'pixi.js';
+import { fitStage } from './app/layout';
+import { readUrlOptions } from './app/urlOptions';
+import { SymbolTextures } from './game/view/SymbolTextures';
+import { createBackground } from './game/view/Background';
+import { GameMath } from './game/math/GameMath';
+import { GameSession } from './game/session/GameSession';
+import { TweenManager } from './core/tween';
+import { GameScreen } from './game/GameScreen';
 
 const app = new Application();
 await app.init({
@@ -12,41 +22,37 @@ await app.init({
 });
 document.getElementById('app')?.appendChild(app.canvas);
 
-const root = new Container();
-app.stage.addChild(root);
-
-const title = new Text({
-  text: 'Sargassum Fortune',
-  style: { fontFamily: 'Georgia, serif', fontSize: 36, fill: 0xffe9b0, fontWeight: '700' },
-});
-title.position.set(DESIGN.width / 2, 40);
-title.anchor.set(0.5);
-root.addChild(title);
-
-const fps = new Text({ text: 'FPS: 0', style: { fontSize: 18, fill: 0xffffff } });
-fps.position.set(20, 20);
-root.addChild(fps);
+const tweens = new TweenManager();
+const textures = SymbolTextures.build();
+const background = await createBackground(app);
+const options = readUrlOptions(window.location.search);
+// Debug-only seed: any spin is replayable from (?seed=, spinIndex).
+const seed = options.seed ?? `sf-${Date.now().toString(36)}-${Math.floor(performance.now())}`;
+const session = new GameSession({ math: new GameMath(), seed });
+if (options.betCoins !== null) {
+  session.setBet(options.betCoins);
+}
+const screen = new GameScreen({ app, session, tweens, textures, background, options });
+await screen.init();
+app.stage.addChild(screen);
 
 const updateFit = () => {
   const fit = fitStage(app.screen.width, app.screen.height);
-  root.scale.set(fit.scale);
-  root.position.set(fit.offsetX, fit.offsetY);
+  screen.scale.set(fit.scale);
+  screen.position.set(fit.offsetX, fit.offsetY);
 };
 window.addEventListener('resize', updateFit);
 updateFit();
 
-let frames = 0;
-let acc = 0;
 app.ticker.add((ticker) => {
-  frames++;
-  acc += ticker.deltaMS;
-  if (acc >= 1000) {
-    fps.text = `FPS: ${frames}`;
-    frames = 0;
-    acc = 0;
-  }
+  tweens.update(ticker.deltaMS);
+  screen.update(ticker.deltaMS);
 });
 
-if (import.meta.env.DEV) {
-  (globalThis as { __PIXI_APP__?: Application }).__PIXI_APP__ = app;
-}
+window.addEventListener('beforeunload', () => {
+  screen.destroy();
+  tweens.clear();
+  textures.destroy();
+  background.destroy();
+  app.destroy(true);
+});

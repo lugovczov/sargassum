@@ -51,7 +51,7 @@ export class Hud extends Container {
   private readonly turboButton: Button;
   private readonly autoButton: Button;
   private readonly soundButton: Button;
-  private readonly modal: PaytableModal;
+  private readonly modal_: PaytableModal;
 
   constructor(callbacks: HudCallbacks, tweens?: TweenManager) {
     super({ label: 'hud' });
@@ -111,16 +111,21 @@ export class Hud extends Container {
     this.fpsText.position.set(1240, 20);
     this.fpsText.visible = false;
 
-    this.modal = new PaytableModal({ onClose: () => this.modal.close() });
-    this.addChild(this.modal);
+    this.modal_ = new PaytableModal({ onClose: () => this.modal_.close() });
+    this.addChild(this.modal_);
 
-    infoButton.onPress(() => this.modal.open());
+    infoButton.onPress(() => this.modal_.open());
     this.spinButton.onPress(() => this.callbacks.onSpin());
     this.betMinus.onPress(() => this.requestBetChange(-1));
     this.betPlus.onPress(() => this.requestBetChange(1));
     this.turboButton.onPress(() => this.callbacks.onTurboToggle());
     this.autoButton.onPress(() => this.requestAutoplayCycle());
     this.soundButton.onPress(() => this.callbacks.onSoundToggle());
+  }
+
+  /** The paytable modal owned by this HUD; exposed so the shell can gate input on it. */
+  get modal(): PaytableModal {
+    return this.modal_;
   }
 
   private panel(x: number, y: number, w: number, h: number, radius = 18, alpha = PANEL_ALPHA): Graphics {
