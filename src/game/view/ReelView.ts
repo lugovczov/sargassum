@@ -109,9 +109,11 @@ export class ReelView extends Container {
 
   /**
    * Animates from `currentStop` to `stop`; resolves after the bounce.
-   * Cancel safety: a later spinTo kills this tween and resolves this promise.
+   * `onStop` fires once the reel has settled (after bounce, or immediately
+   * without bounce). Cancel safety: a later spinTo kills this tween and
+   * resolves this promise without firing `onStop`.
    */
-  spinTo(stop: number, options: { durationMs: number; delayMs: number; bounce: boolean }): Promise<void> {
+  spinTo(stop: number, options: { durationMs: number; delayMs: number; bounce: boolean; onStop?: () => void }): Promise<void> {
     if (this.active) {
       this.active.main.kill();
       if (this.active.bounce) {
@@ -162,17 +164,19 @@ export class ReelView extends Container {
                   onUpdate: (y) => {
                     this.content.y = y;
                   },
-                  onComplete: () => {
-                    this.active = null;
-                    resolve();
-                  },
-                })
-              );
-              this.active = { resolve, main, bounce };
-            } else {
-              this.active = null;
-              resolve();
-            }
+              onComplete: () => {
+                this.active = null;
+                options.onStop?.();
+                resolve();
+              },
+            })
+          );
+          this.active = { resolve, main, bounce };
+        } else {
+          this.active = null;
+          options.onStop?.();
+          resolve();
+        }
           },
         })
       );

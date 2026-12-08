@@ -20,6 +20,7 @@ import { ReelSet } from './view/ReelSet';
 import { WinPresenter } from './view/WinPresenter';
 import { AutoplayController, type AutoplayStopReason } from './session/autoplay';
 import type { GameSession } from './session/GameSession';
+import type { AudioManager } from '../audio/AudioManager';
 import type { UrlOptions } from '../app/urlOptions';
 
 export { hasAnticipation } from './flow/gameStates';
@@ -41,6 +42,7 @@ export interface GameScreenDeps {
   readonly textures: SymbolTextures;
   readonly background: BackgroundView;
   readonly options: UrlOptions;
+  readonly audio?: AudioManager;
 }
 
 /**
@@ -57,8 +59,10 @@ export class GameScreen extends Container {
   private readonly hud: Hud;
   private readonly bigWin: BigWinOverlay;
   private readonly debug: DebugPanel;
+  private readonly audio: AudioManager | null;
 
   private boundKeydown: (event: KeyboardEvent) => void;
+  private boundPointerDown: () => void;
   private disposed = false;
   private spinning = false;
   private turbo = false;
@@ -84,6 +88,7 @@ export class GameScreen extends Container {
     this.background = deps.background;
     this.options = deps.options;
     this.turbo = deps.options.turbo;
+    this.audio = deps.audio ?? null;
     this.fsm = new StateMachine<GameState>({ initial: 'loading', transitions: GAME_TRANSITIONS });
     this.hud = new Hud(this.hudCallbacks, this.tweens);
     this.bigWin = new BigWinOverlay();
@@ -98,6 +103,9 @@ export class GameScreen extends Container {
       },
     });
     this.boundKeydown = (event: KeyboardEvent) => this.onKey(event);
+    this.boundPointerDown = () => {
+      this.audio?.unlock();
+    };
   }
 
   /** Builds the presentation layer and moves the FSM to idle. */
@@ -151,6 +159,7 @@ export class GameScreen extends Container {
 
     if (typeof window !== 'undefined') {
       window.addEventListener('keydown', this.boundKeydown);
+      window.addEventListener('pointerdown', this.boundPointerDown);
     }
   }
 
@@ -209,6 +218,7 @@ export class GameScreen extends Container {
     this.disposed = true;
     if (typeof window !== 'undefined') {
       window.removeEventListener('keydown', this.boundKeydown);
+      window.removeEventListener('pointerdown', this.boundPointerDown);
     }
     for (const resolve of this.waitResolvers) {
       resolve();
@@ -238,7 +248,7 @@ export class GameScreen extends Container {
       autoplayRemaining: this.autoplay?.remaining ?? 0,
       turbo: this.turbo,
       fps: this.fps,
-      muted: false,
+      muted: this.audio?.muted ?? false,
     });
   }
 
@@ -286,7 +296,9 @@ export class GameScreen extends Container {
       this.refreshHud();
     },
     onSoundToggle: () => {
-      // T12 audio manager not wired yet; the mute toggle lives in the HUD.
+      this.audio?.toggleMute();
+      this.refreshHud();
+      this.audio?.play('click');
     },
     onInfoOpen: () => {
       this.hud.modal.open();
@@ -307,9 +319,18 @@ export class GameScreen extends Container {
       await this.reels.spin(outcome.stops, {
         turbo: this.turbo,
         anticipation: hasAnticipation(outcome.grid),
+        onReelStop: (col) => this.audio?.play('reelStop', col),
       });
       if (this.disposed) {
         return;
+      }
+
+      // Landing chime: one win sound per paying line, scatter chime on the 3rd scatter.
+      for (let i = 0; i < outcome.lineWins.length; i++) {
+        this.audio?.play('win', i);
+      }
+      if (outcome.scatter !== null && outcome.scatter.count >= 3) {
+        this.audio?.play('scatter');
       }
 
       const tier = winTierFor(outcome.totalWinMicro, this.session.totalBetMicro);
@@ -328,6 +349,7 @@ export class GameScreen extends Container {
           if (this.disposed) {
             return;
           }
+          this.audio?.play('bigWin');
           this.bigWinVisible = false;
           this.fsm.go('idle');
         } else {
@@ -351,6 +373,7 @@ export class GameScreen extends Container {
         if (this.disposed) {
           return;
         }
+        this.audio?.play('bigWin');
         this.bigWinVisible = false;
       }
 
@@ -403,6 +426,7 @@ export class GameScreen extends Container {
   }
 
   private async showFeatureIntro(awarded: number): Promise<void> {
+    this.audio?.play('feature');
     if (this.featureText !== null) {
       this.featureText.text = `FREE SPINS ${awarded}`;
       this.featureText.visible = true;
@@ -419,6 +443,7 @@ export class GameScreen extends Container {
     if (this.disposed) {
       return;
     }
+    this.audio?.play('bigWin');
     this.bigWinVisible = false;
   }
 
@@ -467,6 +492,7 @@ export class GameScreen extends Container {
     if (this.disposed) {
       return;
     }
+    this.audio?.unlock();
     const { key } = event;
     const modalOpen = this.hud.modal.isOpen;
 

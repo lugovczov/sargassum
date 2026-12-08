@@ -71,7 +71,7 @@ export class ReelSet extends Container {
    * Spins all reels to `stops`; resolves when the last reel settles.
    * Reel starts are staggered by planReelTiming; turbo reels do not bounce.
    */
-  spin(stops: readonly number[], options: { turbo: boolean; anticipation?: boolean }): Promise<void> {
+  spin(stops: readonly number[], options: { turbo: boolean; anticipation?: boolean; onReelStop?: (col: number) => void }): Promise<void> {
     const promises: Promise<void>[] = [];
     for (let col = 0; col < this.reels.length; col++) {
       const reel = this.reels[col];
@@ -88,6 +88,7 @@ export class ReelSet extends Container {
           durationMs: timing.durationMs,
           delayMs: timing.delayMs,
           bounce: !options.turbo,
+          onStop: () => options.onReelStop?.(col),
         })
       );
     }

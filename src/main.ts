@@ -10,6 +10,7 @@ import { GameMath } from './game/math/GameMath';
 import { GameSession } from './game/session/GameSession';
 import { TweenManager } from './core/tween';
 import { GameScreen } from './game/GameScreen';
+import { AudioManager } from './audio/AudioManager';
 
 const app = new Application();
 await app.init({
@@ -32,7 +33,8 @@ const session = new GameSession({ math: new GameMath(), seed });
 if (options.betCoins !== null) {
   session.setBet(options.betCoins);
 }
-const screen = new GameScreen({ app, session, tweens, textures, background, options });
+const audio = new AudioManager();
+const screen = new GameScreen({ app, session, tweens, textures, background, options, audio });
 await screen.init();
 app.stage.addChild(screen);
 
@@ -51,6 +53,7 @@ app.ticker.add((ticker) => {
 
 window.addEventListener('beforeunload', () => {
   screen.destroy();
+  audio.destroy();
   tweens.clear();
   textures.destroy();
   background.destroy();
