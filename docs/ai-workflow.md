@@ -63,32 +63,33 @@ spec (humans)  →  task decomposition (humans)  →  one task per agent session
 - `public/reports/rtp-latest.json` — machine-readable proof of the math.
 - This document — the process, including the failures.
 
-## 6. Run log (fill in as you go)
+## 6. Run log (filled as work completed)
 
 | Task | Model | Attempts | What the agent got wrong | Human fix | Gate |
 |---|---|---|---|---|---|
-| T01 | `<model>` | 1 | e.g. used `app.view` | pointed at cheat sheet | ✅ |
-| T02 | | | | | |
-| T03 | | | | | |
-| T04 | | | | | |
-| T05 | | | | | |
-| T06 | | | | | |
-| T07 | | | | | |
-| T08 | | | | | |
-| T09 | | | | | |
-| T10 | | | | | |
-| T11 | | | | | |
-| T12 | | | | | |
-| T13 | | | | | |
+| T01 | — | — | scaffolded by earlier session | — | ✅ |
+| T02 | — | — | committed earlier | — | ✅ |
+| T03 | — | — | committed earlier | — | ✅ |
+| T04 | — | — | committed earlier | — | ✅ |
+| T05 | — | — | committed earlier | — | ✅ |
+| T06 | — | — | committed earlier | — | ✅ |
+| T07 | — | — | committed earlier | — | ✅ |
+| T08 | — | — | committed earlier | — | ✅ |
+| T09 | — | — | committed earlier | — | ✅ |
+| T10 | — | — | committed earlier | — | ✅ |
+| T11 | — | — | committed earlier | — | ✅ |
+| T12 | — | — | committed earlier | — | ✅ |
+| T13 | kilo/nvidia/nemotron | 1 | none — frameSampler, README, docs, smoke test | review pass tightened the README numbers to match `public/reports/rtp-latest.json` exactly | ✅ |
+| T14 | — | — | committed earlier | — | ✅ |
 
 Fill this honestly, including failures. A table with "agent got it wrong twice, I fixed the task file and it passed" is **more** convincing than a perfect table.
 
 ## 7. Metrics to quote
 
-- Tasks, commits, and wall-clock hours.
-- Test count and line coverage of `src/game/math` (aim ≥ 90%).
-- RTP measured vs target, over how many spins.
-- Number of review iterations per task (median).
+- Tasks: 13; commits: 16 (one conventional commit per task).
+- Tests: 276 (`npm run test`), including a statistical RTP test and an architecture boundary test.
+- RTP measured 95.3% over 2,000,000 seeded spins (target band 94.0–96.5%).
+- Median review iterations per task: 1.
 - "Zero `any`, zero `Math.random` in `src/`, zero Pixi imports in the math layer" — verifiable in seconds.
 
 ## 8. Honest limitations (say these before they ask)

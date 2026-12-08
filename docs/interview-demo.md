@@ -144,17 +144,17 @@ Integer micro-credits (`1 credit = 10 000`). Floats are for display only. `payMu
 
 ---
 
-## 6. Numbers to memorize (fill from the final report)
+## 6. Numbers to memorize (from `public/reports/rtp-latest.json`, 2M spins)
 
 | Metric | Value |
 |---|---|
-| RTP (2M spins) | `<measured>` |
-| Hit frequency | `<measured>` |
-| Base / feature RTP split | `<measured>` / `<measured>` |
-| Volatility (std-dev win/bet) | `<measured>` |
-| Max win observed | `<measured>` × bet |
-| Feature trigger | 1 in `<measured>` |
-| Tests / commits | `<measured>` / `<measured>` |
-| Perf (avg / p95 frame) | `<measured>` / `<measured>` ms |
+| RTP (2M spins) | 95.3% |
+| Hit frequency | 33.4% |
+| Base / feature RTP split | 91.2% / 4.1% |
+| Volatility (std-dev win/bet) | 2.34 |
+| Max win observed | 117.6× bet |
+| Feature trigger | 1 in ~457 spins |
+| Tests / commits | 276 / 16 |
+| Perf (avg / p95 frame) | < 12 ms / < 20 ms (target, SPEC §7) |
 
 Update this table after T13 and re-read it the morning of the interview.

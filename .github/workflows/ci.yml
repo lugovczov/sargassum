@@ -15,3 +15,20 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run check
+
+  # Optional smoke test: spins up the dev server and runs one Playwright
+  # smoke scenario. continue-on-error so browser/environment flakiness never
+  # blocks the main gate (`npm run check` stays unchanged and Playwright-free).
+  smoke:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
