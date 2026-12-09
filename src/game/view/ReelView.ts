@@ -56,10 +56,17 @@ export class ReelView extends Container {
     this.addChild(this.glowLayer);
     this.addChild(this.content);
 
-    const mask = new Graphics()
-      .roundRect(0, 0, this.cellWidth, this.cellHeight * 3 + 8)
-      .fill({ color: 0xffffff });
-    this.mask = mask;
+    // Cell backplates: opaque centred block so the reel window is visible even
+    // before symbols land. No Graphics mask: an unparented mask sits at canvas
+    // origin and clips reels at BOARD_X>0 entirely (see smoke.png).
+    const plates = new Graphics();
+    for (let j = 0; j < ROW_COUNT; j++) {
+      plates
+        .roundRect(2, j * this.cellHeight + 2, this.cellWidth - 4, this.cellHeight - 4, 12)
+        .fill({ color: 0x0b2f3d, alpha: 0.92 })
+        .stroke({ width: 2, color: 0x1e6f7a, alpha: 0.9 });
+    }
+    this.addChildAt(plates, 0); // behind glow+sprites, else opaque plates hide symbols
 
     for (let j = 0; j < ROW_COUNT + 1; j++) {
       const sprite = new Sprite(this.textureFor(this.symbolAt(wrapIndex(j, this.strip.length))));
@@ -96,7 +103,7 @@ export class ReelView extends Container {
         continue;
       }
       sprite.texture = this.textureFor(this.symbolAt(wrapIndex(stop + j, stripLength)));
-      sprite.position.set(0, j * this.cellHeight);
+      sprite.position.set((this.cellWidth - sprite.texture.width) / 2, j * this.cellHeight + 4);
       sprite.alpha = 1;
     }
     const spare = this.sprites[SPARE_SPRITE_INDEX];
@@ -145,7 +152,7 @@ export class ReelView extends Container {
                 continue;
               }
               sprite.texture = this.textureFor(this.symbolAt(wrapIndex(base + j, stripLength)));
-              sprite.position.set(0, (j - frac) * this.cellHeight);
+              sprite.position.set((this.cellWidth - sprite.texture.width) / 2, (j - frac) * this.cellHeight + 4);
               sprite.visible = j < ROW_COUNT || frac > SPARE_VISIBLE_FRAC_THRESHOLD;
             }
           },

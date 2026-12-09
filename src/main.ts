@@ -36,6 +36,7 @@ if (options.betCoins !== null) {
 const audio = new AudioManager();
 const screen = new GameScreen({ app, session, tweens, textures, background, options, audio });
 await screen.init();
+if (options.debug) { (globalThis as unknown as Record<string, unknown>).__screen = screen; }
 app.stage.addChild(screen);
 
 const updateFit = () => {

@@ -2,7 +2,7 @@
 // Five ReelView columns driven by the scroll math; staggers reel starts and
 // groups win positions by column for highlight/dim. Presentation only — no
 // game-state imports.
-import { Container, type Texture } from 'pixi.js';
+import { Container, Graphics, type Texture } from 'pixi.js';
 import type { Position, SymbolId } from '../math/types';
 import type { TweenManager } from '../../core/tween';
 import { planReelTiming } from './scroll';
@@ -29,6 +29,13 @@ export class ReelSet extends Container {
     super();
     this.boardWidthValue = deps.boardWidth;
     this.boardHeightValue = deps.boardHeight;
+
+    // Centred board panel behind all columns (the casino reel window).
+    const panel = new Graphics()
+      .roundRect(-14, -14, deps.boardWidth + 28, deps.boardHeight + 28, 20)
+      .fill({ color: 0x07202e, alpha: 0.88 })
+      .stroke({ width: 3, color: 0x2fa8a0, alpha: 0.95 });
+    this.addChild(panel);
 
     for (let col = 0; col < deps.strips.length; col++) {
       const strip = deps.strips[col];

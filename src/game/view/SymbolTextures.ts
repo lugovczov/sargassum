@@ -1,4 +1,4 @@
-import { Texture, TextureSource } from 'pixi.js';
+import { Texture } from 'pixi.js';
 import type { SymbolId } from '../math/types';
 import { renderSymbolCanvas, SYMBOL_ART } from './art/symbolArt';
 
@@ -26,8 +26,11 @@ function buildGlowCanvas(): HTMLCanvasElement {
 }
 
 function textureFromCanvas(canvas: HTMLCanvasElement, resolution: number): Texture {
-  const source = new TextureSource({ resource: canvas, resolution });
-  return new Texture({ source });
+  // Texture.from uploads canvas resources reliably; manual TextureSource
+  // instances stayed blank on GPU in Pixi 8.23 (verified via Playwright).
+  // Canvas is painted at logical size, so resolution is 1 here.
+  void resolution;
+  return Texture.from(canvas);
 }
 
 export class SymbolTextures {
@@ -41,7 +44,7 @@ export class SymbolTextures {
 
   /** Generates all textures once (10 symbols + glow). Call after the renderer exists. */
   static build(): SymbolTextures {
-    const pixelRatio = Math.max(1, Math.min(typeof window !== 'undefined' ? window.devicePixelRatio : 1, 2));
+    const pixelRatio = 1; // logical-size canvases: Texture.from uses pixel size as logical size
     const textures = new Map<SymbolId, Texture>();
 
     for (const [id, spec] of Object.entries(SYMBOL_ART)) {
