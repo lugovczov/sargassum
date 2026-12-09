@@ -69,3 +69,24 @@ test('hud buttons inside bar, centred stepper, hover has no drift', async ({ pag
   await page.screenshot({ path: 'test-results/hud-layout.png' });
   expect(errors).toEqual([]);
 });
+
+test('info popup layout: pays, payline diagrams, page navigation', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?seed=info');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(800);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas has no box');
+  const at = (x: number, y: number): { x: number; y: number } => ({ x: box.x + box.width * (x / 1280), y: box.y + box.height * (y / 720) });
+  const info = at(1110, 654);
+  await page.mouse.click(info.x, info.y);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/info.png' });
+  const next = at(956, 634);
+  await page.mouse.click(next.x, next.y);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'test-results/info-page2.png' });
+  expect(errors).toEqual([]);
+});
