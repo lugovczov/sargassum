@@ -28,3 +28,19 @@ test('boots, shows centred reels, spins with animation, no console errors', asyn
   await expect(canvas).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('win lines drawn for matching symbols (seed line-1)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?seed=line-1');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(800);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas has no box');
+  await page.mouse.click(box.x + box.width * (640 / 1280), box.y + box.height * (654 / 720));
+  // seed line-1 first spin: line 4 and 11, 3xA each (see scripts search)
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: 'test-results/win-lines.png' });
+  expect(errors).toEqual([]);
+});

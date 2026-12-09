@@ -72,6 +72,9 @@ export class WinPresenter {
         if (!this.cancelled) {
           this.reels.highlight(null);
           this.reels.dimExcept(null);
+          // Leave drawn paylines visible after settling (cleared on next spin)
+          // so the player can see exactly which symbols matched.
+          this.reels.showWinLines(outcome.lineWins.map((l) => l.positions), outcome.lineWins.map((l) => l.lineIndex));
           if (outcome.totalWinMicro > 0) {
             if (timing.balanceRollMs > 0) {
               this.hud.setWin(0);
@@ -102,6 +105,7 @@ export class WinPresenter {
     this.activeTweens.length = 0;
     this.reels.highlight(null);
     this.reels.dimExcept(null);
+    this.reels.clearWinLines();
   }
 
   destroy(): void {
@@ -110,18 +114,22 @@ export class WinPresenter {
 
   private cycleLine(line: { readonly positions: readonly Position[] }, durationMs: number): Promise<void> {
     if (durationMs <= 0) {
-      // Reduced motion: flash the line and clear immediately.
+      // Reduced motion: flash the line; final show-all redraws every line.
       this.reels.highlight(line.positions);
+      this.reels.showWinLines([line.positions]);
       this.reels.highlight(null);
+      this.reels.clearWinLines();
       return Promise.resolve();
     }
     this.reels.highlight(line.positions);
+    this.reels.showWinLines([line.positions]);
     return new Promise<void>((resolve) => {
       const tween = this.tweens.add(
         new Tween({ t: 0 }, { t: 1 }, {
           durationMs,
           onComplete: () => {
             this.reels.highlight(null);
+            this.reels.clearWinLines();
             resolve();
           },
         })
