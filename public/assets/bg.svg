@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="deepGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#04101a"/>
+      <stop offset="50%" stop-color="#07293a"/>
+      <stop offset="100%" stop-color="#041018"/>
+    </linearGradient>
+    <linearGradient id="glowGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b3b2f"/>
+      <stop offset="100%" stop-color="#0a1a16"/>
+    </linearGradient>
+    <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#deepGrad)"/>
+
+  <!-- 2 large ellipses: deep water glow -->
+  <ellipse cx="300" cy="300" rx="420" ry="300" fill="#0f3d3d" opacity="0.35"/>
+  <ellipse cx="980" cy="420" rx="460" ry="320" fill="#124a4a" opacity="0.30"/>
+
+  <!-- 3 rotated light-beam polygons with low opacity -->
+  <polygon points="520,0 760,0 700,720 460,720" fill="url(#beamGrad)" opacity="0.5" transform="rotate(-12 640 360)"/>
+  <polygon points="340,0 560,0 520,720 300,720" fill="url(#beamGrad)" opacity="0.4" transform="rotate(8 400 360)"/>
+  <polygon points="780,0 960,0 940,720 760,720" fill="url(#beamGrad)" opacity="0.45" transform="rotate(-6 860 360)"/>
+
+  <!-- 4 wave paths along the bottom -->
+  <path d="M0,640 Q120,660 260,640 T520,640 T780,640 T1040,640 T1280,640 L1280,720 L0,720 Z" fill="#0a2a3a" opacity="0.9"/>
+  <path d="M0,672 Q140,690 300,672 T600,672 T900,672 T1280,672 L1280,720 L0,720 Z" fill="#061d2a" opacity="0.95"/>
+  <path d="M0,700 Q160,710 340,700 T680,700 T1020,700 T1280,700 L1280,720 L0,720 Z" fill="#03121a" opacity="1"/>
+</svg>

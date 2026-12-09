@@ -1,0 +1,60 @@
+{
+  "generatedAt": "2026-12-08T20:40:41.434Z",
+  "seed": "sargassum-sim",
+  "spins": 2000000,
+  "betCoins": 1,
+  "betMicro": 200000,
+  "rtp": 0.9529350483367159,
+  "rtpCi95": 0.003242387912668877,
+  "hitFrequency": 0.333577,
+  "baseRtp": 0.9116170791433844,
+  "featureRtp": 0.04131796919333153,
+  "volatility": 2.3395045717198553,
+  "maxWinMultiple": 117.6,
+  "featureTriggerRate": 0.0021860158378790126,
+  "retriggerCount": 95,
+  "avgFeatureWinMultiple": 19.21103874494884,
+  "winBuckets": [
+    {
+      "label": "0x",
+      "count": 1332846
+    },
+    {
+      "label": "0.01-0.5x",
+      "count": 45620
+    },
+    {
+      "label": "0.5-1x",
+      "count": 126671
+    },
+    {
+      "label": "1-2x",
+      "count": 183548
+    },
+    {
+      "label": "2-5x",
+      "count": 223094
+    },
+    {
+      "label": "5-10x",
+      "count": 64220
+    },
+    {
+      "label": "10-20x",
+      "count": 20534
+    },
+    {
+      "label": "20-50x",
+      "count": 3337
+    },
+    {
+      "label": "50-100x",
+      "count": 125
+    },
+    {
+      "label": "100x+",
+      "count": 5
+    }
+  ],
+  "durationMs": 2754.261375
+}
