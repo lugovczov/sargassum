@@ -58,8 +58,7 @@ export class ReelView extends Container {
 
     const mask = new Graphics()
       .roundRect(0, 0, this.cellWidth, this.cellHeight * 3 + 8)
-      .fill(0xffffff);
-    this.addChild(mask);
+      .fill({ color: 0xffffff });
     this.mask = mask;
 
     for (let j = 0; j < ROW_COUNT + 1; j++) {

@@ -228,8 +228,8 @@ export class MascotRig extends Container {
     body.addChild(bell);
 
     for (const sx of [-20, 20]) {
-      const eye = new Graphics().circle(sx, 4, 5).fill(0xffffff);
-      const highlight = new Graphics().circle(sx - 1.5, 1, 1.5).fill(0xffffff);
+      const eye = new Graphics().circle(sx, 4, 5).fill({ color: 0xffffff });
+      const highlight = new Graphics().circle(sx - 1.5, 1, 1.5).fill({ color: 0xffffff });
       body.addChild(eye, highlight);
     }
 
