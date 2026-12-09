@@ -7,3 +7,4 @@ reports/
 .vitest/
 test-results/
 playwright-report/
+.vercel
