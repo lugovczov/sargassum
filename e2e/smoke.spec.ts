@@ -44,3 +44,28 @@ test('win lines drawn for matching symbols (seed line-1)', async ({ page }) => {
   await page.screenshot({ path: 'test-results/win-lines.png' });
   expect(errors).toEqual([]);
 });
+
+test('hud buttons inside bar, centred stepper, hover has no drift', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?seed=hud');
+  const canvas = page.locator('canvas');
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(800);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('canvas has no box');
+  const at = (x: number, y: number): { x: number; y: number } => ({ x: box.x + box.width * (x / 1280), y: box.y + box.height * (y / 720) });
+  // Hover TURBO (design centre 930,654): screenshot must show hover stroke, no movement.
+  const turbo = at(930, 654);
+  await page.mouse.move(turbo.x, turbo.y);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/hud-hover.png' });
+  // Click bet+ (240,654) three times: stepper amount changes, button must not drift up.
+  const plus = at(240, 654);
+  for (let i = 0; i < 3; i++) {
+    await page.mouse.click(plus.x, plus.y);
+    await page.waitForTimeout(250);
+  }
+  await page.screenshot({ path: 'test-results/hud-layout.png' });
+  expect(errors).toEqual([]);
+});

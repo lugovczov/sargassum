@@ -191,6 +191,30 @@ describe('Button', () => {
     expect(b.y).toBe(0);
   });
 
+  it('press offset is idempotent: repeated down/out/up never drifts position', () => {
+    const b = new Button({ label: 'X', width: 40, height: 40 });
+    b.position.set(10, 20);
+    emit(b, 'pointerdown');
+    emit(b, 'pointerdown');
+    expect(b.y).toBe(22);
+    emit(b, 'pointerout');
+    emit(b, 'pointerup');
+    emit(b, 'pointerout');
+    expect(b.y).toBe(20);
+    emit(b, 'pointerdown');
+    emit(b, 'pointerup');
+    expect(b.y).toBe(20);
+  });
+
+  it('hover (pointerover/out without press) never moves the button', () => {
+    const b = new Button({ label: 'X', width: 40, height: 40 });
+    b.position.set(5, 7);
+    emit(b, 'pointerover');
+    expect(b.y).toBe(7);
+    emit(b, 'pointerout');
+    expect(b.y).toBe(7);
+  });
+
   it('onPress returns unsubscribe', () => {
     const b = new Button({ label: 'X', width: 40, height: 40 });
     const h = vi.fn();

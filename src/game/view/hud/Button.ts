@@ -16,6 +16,7 @@ const RADIUS = 12;
 const DEFAULT_FONT_SIZE = 20;
 const PRESSED_Y_OFFSET = 2;
 const PRESSED_ALPHA = 0.9;
+const HOVER_STROKE_WIDTH = 3;
 const DISABLED_ALPHA = 0.4;
 
 const VARIANT_FILL: Record<ButtonVariant, number> = {
@@ -51,8 +52,12 @@ export class Button extends Container {
   private readonly handlers = new Set<() => void>();
   private readonly boundOnDown = this.onPointerDown.bind(this);
   private readonly boundOnUpOut = this.onPointerUpOut.bind(this);
+  private readonly boundOnOut = this.onPointerOut.bind(this);
+  private readonly boundOnOver = this.onPointerOver.bind(this);
   private enabled = true;
   private active = false;
+  private pressed = false;
+  private hovered = false;
 
   constructor(options: ButtonOptions) {
     super({ label: `button:${options.label}` });
@@ -76,7 +81,7 @@ export class Button extends Container {
         fontFamily: FONTS.ui,
       },
     });
-    this.labelText.anchor.set(0.5, 0);
+    this.labelText.anchor.set(0.5, 0.5);
     this.labelText.position.set(this.buttonWidth / 2, this.buttonHeight / 2);
     this.addChild(this.labelText);
 
@@ -84,7 +89,8 @@ export class Button extends Container {
 
     this.on('pointerdown', this.boundOnDown);
     this.on('pointerup', this.boundOnUpOut);
-    this.on('pointerout', this.boundOnUpOut);
+    this.on('pointerout', this.boundOnOut);
+    this.on('pointerover', this.boundOnOver);
   }
 
   private drawBg(): void {
@@ -94,12 +100,16 @@ export class Button extends Container {
         color: this.active ? ACTIVE_FILL : VARIANT_FILL[this.variant],
         alpha: this.enabled ? 1 : DISABLED_ALPHA,
       })
-      .stroke({ width: 1, color: VARIANT_STROKE[this.variant], alpha: 0.8 });
+      .stroke({ width: this.hovered && this.enabled ? HOVER_STROKE_WIDTH : 1, color: VARIANT_STROKE[this.variant], alpha: this.hovered && this.enabled ? 1 : 0.8 });
   }
 
   /** Enable/disable the button. Disabled buttons draw at alpha 0.4 and never emit. */
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
+    if (!enabled) {
+      if (this.pressed) { this.pressed = false; this.position.y -= PRESSED_Y_OFFSET; this.bg.alpha = 1; }
+      this.hovered = false;
+    }
     this.eventMode = enabled ? 'static' : 'none';
     this.alpha = enabled ? 1 : DISABLED_ALPHA;
     this.drawBg();
@@ -139,16 +149,35 @@ export class Button extends Container {
     if (!this.enabled) {
       return;
     }
-    this.position.y += PRESSED_Y_OFFSET;
-    this.bg.alpha = PRESSED_ALPHA;
+    // Guarded by `pressed`: Pixi can fire pointerout + pointerup for one press,
+    // and an unguarded -2 on each made buttons drift upward on every click.
+    if (!this.pressed) {
+      this.pressed = true;
+      this.position.y += PRESSED_Y_OFFSET;
+      this.bg.alpha = PRESSED_ALPHA;
+    }
     this.fire();
   }
 
   private onPointerUpOut(): void {
-    if (!this.enabled) {
+    if (this.pressed) {
+      this.pressed = false;
+      this.position.y -= PRESSED_Y_OFFSET;
+      this.bg.alpha = 1;
+    }
+    this.drawBg();
+  }
+
+  private onPointerOut(): void {
+    this.hovered = false;
+    this.onPointerUpOut();
+  }
+
+  private onPointerOver(): void {
+    if (!this.enabled || this.hovered) {
       return;
     }
-    this.position.y -= PRESSED_Y_OFFSET;
+    this.hovered = true; // visual only: thicker/brighter stroke, never moves position
     this.drawBg();
   }
 
@@ -161,7 +190,8 @@ export class Button extends Container {
   override destroy(): void {
     this.off('pointerdown', this.boundOnDown);
     this.off('pointerup', this.boundOnUpOut);
-    this.off('pointerout', this.boundOnUpOut);
+    this.off('pointerout', this.boundOnOut);
+    this.off('pointerover', this.boundOnOver);
     this.handlers.clear();
     super.destroy({ children: true, texture: false, textureSource: false });
   }

@@ -81,29 +81,32 @@ export class Hud extends Container {
     const bar = this.panel(24, 606, 1232, 96, 20, BAR_ALPHA);
     this.addChild(bar);
 
-    this.betMinus = new Button({ label: '\u2212', width: 52, height: 52, variant: 'ghost', fontSize: 22 });
-    this.betMinus.position.set(52, 628);
+    // Bet stepper: buttons flank the amount with clear gaps; bar centre y=654.
+    this.betMinus = new Button({ label: '\u2212', width: 48, height: 52, variant: 'ghost', fontSize: 22 });
+    this.betMinus.position.set(44, 628);
     this.addChild(this.betMinus);
-    this.betPlus = new Button({ label: '+', width: 52, height: 52, variant: 'ghost', fontSize: 22 });
-    this.betPlus.position.set(196, 628);
+    this.betPlus = new Button({ label: '+', width: 48, height: 52, variant: 'ghost', fontSize: 22 });
+    this.betPlus.position.set(216, 628);
     this.addChild(this.betPlus);
-    this.betValue = this.addText('', 148, 654, 22, COLORS.text, 0.5);
+    this.betValue = this.addText('', 154, 654, 20, COLORS.text, 0.5);
+    this.betValue.anchor.set(0.5, 0.5); // vertically centred on the bar, not hung below y=654
 
     this.spinButton = new Button({ label: 'SPIN', width: 220, height: 72, variant: 'primary' });
     this.spinButton.position.set(530, 618);
     this.addChild(this.spinButton);
 
-    this.turboButton = new Button({ label: 'TURBO', width: 84, height: 64, variant: 'toggle', fontSize: 13 });
-    this.turboButton.position.set(908, 620);
+    // Right cluster inside the bar (24..1256): 4x80 + 3x10 gaps, right edge 1240.
+    this.turboButton = new Button({ label: 'TURBO', width: 80, height: 64, variant: 'toggle', fontSize: 13 });
+    this.turboButton.position.set(890, 622);
     this.addChild(this.turboButton);
-    this.autoButton = new Button({ label: 'AUTO', width: 84, height: 64, variant: 'ghost', fontSize: 13 });
-    this.autoButton.position.set(1004, 620);
+    this.autoButton = new Button({ label: 'AUTO', width: 80, height: 64, variant: 'ghost', fontSize: 13 });
+    this.autoButton.position.set(980, 622);
     this.addChild(this.autoButton);
-    const infoButton = new Button({ label: 'INFO', width: 84, height: 64, variant: 'ghost', fontSize: 13 });
-    infoButton.position.set(1100, 620);
+    const infoButton = new Button({ label: 'INFO', width: 80, height: 64, variant: 'ghost', fontSize: 13 });
+    infoButton.position.set(1070, 622);
     this.addChild(infoButton);
-    this.soundButton = new Button({ label: 'SOUND', width: 84, height: 64, variant: 'ghost', fontSize: 13 });
-    this.soundButton.position.set(1196, 620);
+    this.soundButton = new Button({ label: 'SOUND', width: 80, height: 64, variant: 'ghost', fontSize: 13 });
+    this.soundButton.position.set(1160, 622);
     this.addChild(this.soundButton);
 
     this.fpsText = this.addText('FPS 0', 1240, 20, 12, COLORS.textDim);
